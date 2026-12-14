@@ -62,6 +62,17 @@ footer p+p{margin-top:.5rem;font-size:.85rem}
 .lb .pv{left:.6rem;top:50%;transform:translateY(-50%)}
 .lb .nx{right:.6rem;top:50%;transform:translateY(-50%)}
 @media (prefers-reduced-motion:reduce){.ph img{transition:none}}
+.cover{display:block;position:relative;width:100%;margin-top:1.2rem;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#000;font:inherit}
+.cover img{display:block;width:100%;height:auto;transition:opacity .3s}
+.cover:hover img{opacity:.85}
+.cover span{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--ember);color:var(--spruce);font-weight:700;padding:.6rem 1.2rem;border-radius:999px;white-space:nowrap}
+.show{position:fixed;inset:0;z-index:60;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.show.open{display:flex}
+.show img{max-width:100vw;max-height:calc(100vh - 4.5rem);object-fit:contain}
+.show .bar{display:flex;align-items:center;gap:1rem;color:#fff;margin-top:.6rem;font-variant-numeric:tabular-nums}
+.show button{background:rgba(255,255,255,.14);color:#fff;border:0;font:inherit;font-size:1.3rem;min-width:2.8rem;height:2.8rem;border-radius:999px;cursor:pointer;padding:0 .9rem}
+.show .x{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));right:.8rem}
+@media (prefers-reduced-motion:reduce){.cover img{transition:none}}
 </style>
 </head>
 <body>
@@ -93,6 +104,9 @@ footer p+p{margin-top:.5rem;font-size:.85rem}
 <section id="pribeh" class="story">
   <h2>Příběh jinak se začal psát</h2>
   <p>Rok 2076 je ještě daleko. Už teď ale víme, že až budeme jednou vzpomínat na nejlepší chvíle života, tenhle víkend v tom vyprávění nebude chybět. A Smrťák zatím odchází s prázdnou.</p>
+  <p>Náš příběh v obrazech jsme večer promítali na plátně. Tady si ho můžete pustit znovu.</p>
+  <button class="cover" id="showOpen" aria-label="Pustit promítání Čtyři kamarádi"><img src="prezentace/nahled.jpg" width="800" height="450" alt="Titulní slide promítání Čtyři kamarádi"><span>▶ Pustit promítání</span></button>
+  <div class="btns"><a class="btn alt" href="prezentace/4x50-prezentace.pdf" target="_blank" rel="noopener" download>Stáhnout PDF (5,4 MB)</a></div>
 </section>
 
 <section id="fotky">
@@ -206,6 +220,27 @@ footer p+p{margin-top:.5rem;font-size:.85rem}
   document.addEventListener('keydown',function(e){if(!lb.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
   var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
   lb.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)show(d<0?i+1:i-1);x0=null});
+})();
+</script>
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="Promítání Čtyři kamarádi">
+  <button class="x" aria-label="Zavřít">×</button>
+  <img alt="">
+  <div class="bar"><button class="pv" aria-label="Předchozí slide">‹</button><button class="pl" aria-label="Spustit automatické přehrávání">▶</button><span class="ct"></span><button class="nx" aria-label="Další slide">›</button></div>
+</div>
+<script>
+(function(){
+  var N=30,i=0,timer=null,el=document.getElementById('show'),img=el.querySelector('img'),ct=el.querySelector('.ct'),pl=el.querySelector('.pl');
+  function src(n){return 'prezentace/slide-'+String(n+1).padStart(2,'0')+'.jpg'}
+  function show(n){i=(n+N)%N;img.src=src(i);img.alt='Slide '+(i+1)+' z '+N;ct.textContent=(i+1)+' / '+N;new Image().src=src((i+1)%N)}
+  function stop(){clearInterval(timer);timer=null;pl.textContent='▶';pl.setAttribute('aria-label','Spustit automatické přehrávání')}
+  function play(){if(timer){stop();return}timer=setInterval(function(){show(i+1)},6000);pl.textContent='❚❚';pl.setAttribute('aria-label','Zastavit přehrávání')}
+  function close(){stop();el.classList.remove('open');document.body.style.overflow=''}
+  document.getElementById('showOpen').onclick=function(){show(0);el.classList.add('open');document.body.style.overflow='hidden'};
+  el.querySelector('.x').onclick=close;pl.onclick=play;
+  el.querySelector('.pv').onclick=function(){stop();show(i-1)};el.querySelector('.nx').onclick=function(){stop();show(i+1)};
+  document.addEventListener('keydown',function(e){if(!el.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft'){stop();show(i-1)}if(e.key==='ArrowRight'){stop();show(i+1)}if(e.key===' '){e.preventDefault();play()}});
+  var x0=null;el.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  el.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){stop();show(d<0?i+1:i-1)}x0=null});
 })();
 </script>
 </body>
